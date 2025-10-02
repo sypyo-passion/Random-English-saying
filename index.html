@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <title>영어 명언: 해석 & Paraphrase 연습</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <style>
+    :root{
+      --bg:#f6f7fb; --ink:#1a1a1a; --muted:#6b7280; --card:#fff;
+      --accent:#4b7bec; --accent2:#10b981; --shadow:0 8px 24px rgba(0,0,0,.08); --r:18px;
+    }
+    *{box-sizing:border-box}
+    body{margin:0; padding:24px; font-family:system-ui,-apple-system,Segoe UI,Roboto,"Noto Sans KR",sans-serif; background:var(--bg); color:var(--ink)}
+    h1{margin:0 0 6px; font-size:26px}
+    .sub{color:var(--muted); margin-bottom:18px}
+    .wrap{max-width:960px; margin:0 auto; display:grid; gap:16px}
+    .card{background:var(--card); border-radius:var(--r); padding:18px; box-shadow:var(--shadow)}
+    .row{display:flex; gap:10px; align-items:center; flex-wrap:wrap}
+    button{appearance:none; border:0; padding:10px 14px; border-radius:14px; font-weight:700; color:#fff; background:var(--accent); cursor:pointer}
+    button.alt{background:var(--accent2)}
+    button.ghost{background:#111; opacity:.9}
+    .quote{font-size:20px; line-height:1.7; background:#fafbff; border:1px dashed #dbe5f0; border-radius:14px; padding:16px}
+    .author{color:var(--muted); margin-top:6px}
+    textarea{width:100%; min-height:120px; padding:12px; border:1px solid #e5e7eb; border-radius:12px; resize:vertical}
+    .col2{display:grid; gap:14px; grid-template-columns:1fr 1fr}
+    @media (max-width:880px){.col2{grid-template-columns:1fr}}
+    .small{font-size:12px; color:var(--muted)}
+    .list{margin:6px 0 0; padding-left:18px}
+    .tag{display:inline-block; font-size:11px; background:#111; color:#fff; padding:3px 8px; border-radius:999px; opacity:.75}
+    .mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace; font-size:12px; color:#555}
+    .ok{background:#eaffef; border:1px solid #b6f3c9; color:#14532d; padding:8px 10px; border-radius:12px; font-size:13px}
+    .warn{background:#fff5d7; border:1px solid #ffe39a; color:#7a5200; padding:8px 10px; border-radius:12px; font-size:13px}
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <h1>영어 명언 랜덤 → 해석 → Paraphrase</h1>
+      <div class="sub">온라인 API가 막혀도 동작하도록 <b>오프라인 백업 명언</b>을 내장했습니다.</div>
+    </header>
+
+    <section class="card">
+      <div class="row" style="justify-content:space-between; align-items:flex-start">
+        <div class="row">
+          <button id="btnNext">🔄 랜덤 명언</button>
+          <button id="btnEasy" class="alt">🧩 Paraphrase 템플릿</button>
+          <button id="btnCopy" class="ghost">📋 명언 복사</button>
+          <button id="btnClear" class="ghost">🧹 초기화</button>
+        </div>
+        <span class="tag">Online + Offline Fallback</span>
+      </div>
+
+      <div id="status" class="small"></div>
+
+      <div id="quoteBox" class="quote">“The only limit to our realization of tomorrow is our doubts of today.”</div>
+      <div id="author" class="author">— Franklin D. Roosevelt</div>
+
+      <div class="small mono" id="srcHint">Source: online (https://api.quotable.io/random)</div>
+    </section>
+
+    <section class="col2">
+      <div class="card">
+        <h3 style="margin:0 0 8px">1) 한국어 해석</h3>
+        <textarea id="taKorean" placeholder="명언의 뜻을 자연스러운 한국어 문장으로 풀어 쓰세요."></textarea>
+        <div class="small">팁: 문장을 2–3개의 의미 단위로 나누고, 추상적 표현은 구체적 예로 바꾸세요.</div>
+      </div>
+      <div class="card">
+        <h3 style="margin:0 0 8px">2) Paraphrase (쉬운 영어로)</h3>
+        <textarea id="taSimple" placeholder="In other words, ... / It means that ... / The author suggests that ..."></textarea>
+        <ul class="list small">
+          <li><b>단순화:</b> 긴 문장 → 짧은 문장 2–3개</li>
+          <li><b>치환:</b> 어려운 단어 → 쉬운 단어(예: realize → achieve/make happen)</li>
+          <li><b>구체화:</b> 추상명사 → 구체적 사례</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="card">
+      <h3 style="margin:0 0 6px">수업 확장 아이디어</h3>
+      <ul class="list">
+        <li><b>Think–Pair–Share:</b> 개인 2분 → 짝 3분 → 발표 1분</li>
+        <li><b>어휘 바꾸기 챌린지:</b> 원문에서 어려운 단어 2개 골라 쉬운 표현으로 대체</li>
+        <li><b>적용 문장:</b> “This week, I will …”로 시작하는 실천 문장 1개 만들기</li>
+      </ul>
+    </section>
+
+    <footer class="small">Made for class use • If online fetch fails, the app automatically uses offline quotes.</footer>
+  </div>
+
+  <script>
+    const $ = (s)=>document.querySelector(s);
+    const statusEl = $("#status");
+    const quoteBox = $("#quoteBox");
+    const authorEl = $("#author");
+    const srcHint = $("#srcHint");
+
+    // ---- 오프라인 백업 명언 (출처: 공공 영역/저작권 만료/일반 인용 구절 위주 간단 모음) ----
+    const LOCAL_QUOTES = [
+      {content:"The only limit to our realization of tomorrow is our doubts of today.", author:"Franklin D. Roosevelt"},
+      {content:"It always seems impossible until it’s done.", author:"Nelson Mandela"},
+      {content:"Well done is better than well said.", author:"Benjamin Franklin"},
+      {content:"We are what we repeatedly do. Excellence, then, is not an act, but a habit.", author:"(attributed)"},
+      {content:"The future depends on what you do today.", author:"Mahatma Gandhi"},
+      {content:"In the middle of difficulty lies opportunity.", author:"Albert Einstein"},
+      {content:"Do what you can, with what you have, where you are.", author:"Theodore Roosevelt"},
+      {content:"Either you run the day or the day runs you.", author:"Jim Rohn"},
+      {content:"Failure is not the opposite of success; it’s part of success.", author:"Arianna Huffington"},
+      {content:"Simplicity is the ultimate sophistication.", author:"Leonardo da Vinci"},
+      {content:"Dream big and dare to fail.", author:"Norman Vaughan"},
+      {content:"Action is the foundational key to all success.", author:"Pablo Picasso"},
+      {content:"What we think, we become.", author:"Buddha"},
+      {content:"The secret of getting ahead is getting started.", author:"Mark Twain"},
+      {content:"Quality is not an act, it is a habit.", author:"Aristotle"},
+      {content:"You miss 100% of the shots you don’t take.", author:"Wayne Gretzky"},
+      {content:"If you’re going through hell, keep going.", author:"Winston Churchill"},
+      {content:"The best way out is always through.", author:"Robert Frost"},
+      {content:"Small deeds done are better than great deeds planned.", author:"Peter Marshall"},
+      {content:"Opportunities don’t happen, you create them.", author:"Chris Grosser"}
+    ];
+
+    let current = {content:"", author:""};
+
+    // 네트워크 요청에 타임아웃 적용
+    function fetchWithTimeout(resource, options = {}) {
+      const { timeout = 2500 } = options;
+      const controller = new AbortController();
+      const id = setTimeout(() => controller.abort(), timeout);
+      return fetch(resource, { ...options, signal: controller.signal })
+        .finally(() => clearTimeout(id));
+    }
+
+    async function loadQuote() {
+      // 온라인 시도
+      setStatus("온라인에서 명언을 불러오는 중…", "ok");
+      try {
+        const r = await fetchWithTimeout("https://api.quotable.io/random", { timeout: 2500 });
+        if (!r.ok) throw new Error("HTTP " + r.status);
+        const d = await r.json();
+        current = { content: d.content, author: d.author };
+        render("online");
+        setStatus("온라인에서 불러왔습니다.", "ok");
+        return;
+      } catch (e) {
+        // 오프라인 백업
+        const pick = LOCAL_QUOTES[Math.floor(Math.random() * LOCAL_QUOTES.length)];
+        current = pick;
+        render("offline");
+        setStatus("온라인 불러오기 실패 → 오프라인 명언으로 대체했어요.", "warn");
+      }
+    }
+
+    function render(source){
+      quoteBox.textContent = "“" + current.content + "”";
+      authorEl.textContent = "— " + current.author;
+      srcHint.textContent = source === "online"
+        ? "Source: online (https://api.quotable.io/random)"
+        : "Source: offline (local fallback quotes)";
+    }
+
+    function setStatus(msg, type){
+      statusEl.className = type === "ok" ? "ok" : (type === "warn" ? "warn" : "small");
+      statusEl.textContent = msg;
+    }
+
+    function insertTemplate(){
+      const tmpl =
+`Paraphrase guide (쉬운 영어 템플릿)
+- In other words, ...
+- It means that ...
+- The author suggests that ...
+
+Make it simpler
+- Split long ideas into 2–3 short sentences.
+- Replace difficult words with easier ones.
+- Add one concrete example.`;
+      $("#taSimple").value = tmpl;
+      $("#taSimple").focus();
+    }
+
+    async function copyQuote(){
+      const txt = `“${current.content}” — ${current.author}`;
+      try{
+        await navigator.clipboard.writeText(txt);
+        flash("#btnCopy","✅ 복사됨");
+      }catch{
+        alert("복사 권한을 확인해 주세요.");
+      }
+    }
+    function flash(id, text){
+      const el = document.querySelector(id);
+      const old = el.textContent; el.textContent = text;
+      setTimeout(()=>{el.textContent = old;}, 900);
+    }
+
+    function clearAll(){
+      $("#taKorean").value = "";
+      $("#taSimple").value = "";
+    }
+
+    // 이벤트
+    $("#btnNext").addEventListener("click", loadQuote);
+    $("#btnEasy").addEventListener("click", insertTemplate);
+    $("#btnCopy").addEventListener("click", copyQuote);
+    $("#btnClear").addEventListener("click", clearAll);
+
+    // 초기 1회 로드
+    loadQuote().catch(()=>{});
+  </script>
+</body>
+</html>
